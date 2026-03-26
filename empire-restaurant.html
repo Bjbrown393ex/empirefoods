@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Empire — Nigerian Restaurant</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --black: #080808;
+    --deep: #111111;
+    --card: #161616;
+    --border: #222222;
+    --gold: #C9A84C;
+    --gold-light: #E2C97E;
+    --gold-dim: rgba(201,168,76,0.15);
+    --gold-line: rgba(201,168,76,0.3);
+    --white: #F5F0E8;
+    --muted: #888880;
+    --font-display: 'Cormorant Garamond', Georgia, serif;
+    --font-body: 'Montserrat', sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; font-size: 16px; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: var(--font-body);
+    font-weight: 300;
+    overflow-x: hidden;
+  }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--black); }
+  ::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 2px; }
+
+  /* ── SELECTION ── */
+  ::selection { background: var(--gold); color: var(--black); }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.4rem 5%;
+    background: transparent;
+    transition: background 0.4s ease, padding 0.4s ease;
+    border-bottom: 1px solid transparent;
+  }
+  nav.scrolled {
+    background: rgba(8,8,8,0.96);
+    border-bottom-color: var(--border);
+    padding: 1rem 5%;
+    backdrop-filter: blur(12px);
+  }
+  .nav-logo {
+    font-family: var(--font-display);
+    font-size: 1.8rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    color: var(--gold);
+    text-decoration: none;
+  }
+  .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+  .nav-links a {
+    font-size: 0.7rem; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--white); text-decoration: none; font-weight: 400;
+    position: relative; transition: color 0.3s;
+  }
+  .nav-links a::after {
+    content: ''; position: absolute; bottom: -4px; left: 0; right: 0;
+    height: 1px; background: var(--gold); transform: scaleX(0);
+    transform-origin: left; transition: transform 0.3s;
+  }
+  .nav-links a:hover { color: var(--gold); }
+  .nav-links a:hover::after { transform: scaleX(1); }
+  .nav-cta {
+    font-size: 0.65rem; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--black); background: var(--gold); border: none;
+    padding: 0.7rem 1.6rem; cursor: pointer; font-family: var(--font-body);
+    font-weight: 500; transition: background 0.3s, transform 0.2s;
+    text-decoration: none; display: inline-block;
+  }
+  .nav-cta:hover { background: var(--gold-light); transform: translateY(-1px); }
+
+  /* hamburger */
+  .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; padding: 4px; }
+  .hamburger span { display: block; width: 24px; height: 1.5px; background: var(--white); transition: all 0.3s; }
+  .hamburger.open span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
+  .hamburger.open span:nth-child(2) { opacity: 0; }
+  .hamburger.open span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
+
+  .mobile-menu {
+    display: none; position: fixed; inset: 0; z-index: 99;
+    background: rgba(8,8,8,0.98); flex-direction: column;
+    align-items: center; justify-content: center; gap: 2.5rem;
+    backdrop-filter: blur(12px);
+  }
+  .mobile-menu.open { display: flex; }
+  .mobile-menu a {
+    font-family: var(--font-display); font-size: 2.2rem; font-weight: 400;
+    color: var(--white); text-decoration: none; letter-spacing: 0.08em;
+    transition: color 0.3s;
+  }
+  .mobile-menu a:hover { color: var(--gold); }
+
+  /* ── HERO ── */
+  #hero {
+    position: relative; min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute; inset: 0; z-index: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 40%, rgba(201,168,76,0.06) 0%, transparent 70%),
+      linear-gradient(180deg, rgba(8,8,8,0) 0%, rgba(8,8,8,0.7) 100%),
+      var(--black);
+  }
+  /* decorative grain */
+  .hero-bg::before {
+    content: '';
+    position: absolute; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    opacity: 0.5; pointer-events: none;
+  }
+  /* decorative lines */
+  .hero-lines {
+    position: absolute; inset: 0; z-index: 0;
+    background-image:
+      linear-gradient(var(--gold-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--gold-line) 1px, transparent 1px);
+    background-size: 80px 80px;
+    mask-image: radial-gradient(ellipse 60% 50% at 50% 50%, black 0%, transparent 100%);
+    opacity: 0.12;
+  }
+  .hero-content {
+    position: relative; z-index: 1;
+    text-align: center; padding: 2rem;
+    animation: heroFadeIn 1.4s ease both;
+  }
+  @keyframes heroFadeIn {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .hero-badge {
+    display: inline-block; font-size: 0.62rem; letter-spacing: 0.28em;
+    text-transform: uppercase; color: var(--gold); border: 1px solid var(--gold-line);
+    padding: 0.45rem 1.4rem; margin-bottom: 2rem;
+    animation: heroFadeIn 1.4s 0.2s ease both;
+  }
+  .hero-title {
+    font-family: var(--font-display); font-size: clamp(5rem, 15vw, 11rem);
+    font-weight: 300; letter-spacing: 0.1em; line-height: 0.9;
+    color: var(--white);
+    animation: heroFadeIn 1.4s 0.35s ease both;
+  }
+  .hero-title em {
+    font-style: italic; color: var(--gold);
+  }
+  .hero-tagline {
+    font-family: var(--font-display); font-size: clamp(1rem, 2.5vw, 1.35rem);
+    font-weight: 300; font-style: italic; color: var(--muted);
+    margin: 1.8rem 0 3rem;
+    animation: heroFadeIn 1.4s 0.5s ease both;
+  }
+  .hero-actions {
+    display: flex; gap: 1.2rem; justify-content: center; flex-wrap: wrap;
+    animation: heroFadeIn 1.4s 0.65s ease both;
+  }
+  .btn-primary {
+    font-family: var(--font-body); font-size: 0.68rem; letter-spacing: 0.2em;
+    text-transform: uppercase; font-weight: 500;
+    background: var(--gold); color: var(--black);
+    border: none; padding: 1rem 2.5rem; cursor: pointer;
+    text-decoration: none; display: inline-block;
+    transition: background 0.3s, transform 0.25s;
+  }
+  .btn-primary:hover { background: var(--gold-light); transform: translateY(-2px); }
+  .btn-outline {
+    font-family: var(--font-body); font-size: 0.68rem; letter-spacing: 0.2em;
+    text-transform: uppercase; font-weight: 400;
+    background: transparent; color: var(--white);
+    border: 1px solid var(--border); padding: 1rem 2.5rem; cursor: pointer;
+    text-decoration: none; display: inline-block;
+    transition: border-color 0.3s, color 0.3s, transform 0.25s;
+  }
+  .btn-outline:hover { border-color: var(--gold); color: var(--gold); transform: translateY(-2px); }
+  .hero-scroll {
+    position: absolute; bottom: 2.5rem; left: 50%; transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+    color: var(--muted); font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase;
+    animation: heroFadeIn 1.4s 1s ease both;
+  }
+  .scroll-line {
+    width: 1px; height: 40px; background: linear-gradient(var(--gold), transparent);
+    animation: scrollPulse 2s ease infinite;
+  }
+  @keyframes scrollPulse {
+    0%, 100% { opacity: 0.3; transform: scaleY(1); }
+    50% { opacity: 1; transform: scaleY(1.1); }
+  }
+
+  /* ── SECTIONS COMMON ── */
+  section { padding: 7rem 5%; }
+  .section-label {
+    font-size: 0.6rem; letter-spacing: 0.3em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 1rem; display: block;
+  }
+  .section-title {
+    font-family: var(--font-display); font-size: clamp(2.4rem, 6vw, 4rem);
+    font-weight: 400; line-height: 1.1; color: var(--white);
+  }
+  .section-title em { font-style: italic; color: var(--gold); }
+  .gold-rule {
+    width: 60px; height: 1px; background: var(--gold);
+    margin: 1.8rem 0;
+  }
+  .reveal {
+    opacity: 0; transform: translateY(30px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* ── ABOUT ── */
+  #about { background: var(--deep); }
+  .about-inner {
+    max-width: 1200px; margin: 0 auto;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6rem; align-items: center;
+  }
+  .about-visual {
+    position: relative; aspect-ratio: 3/4;
+  }
+  .about-frame {
+    position: absolute; inset: 0;
+    border: 1px solid var(--gold-line);
+    transform: translate(16px, 16px);
+  }
+  .about-img-placeholder {
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, #1a1a1a 0%, #0e0e0e 100%);
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+  }
+  .about-img-placeholder::before {
+    content: '';
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(circle at 30% 40%, rgba(201,168,76,0.12) 0%, transparent 55%),
+      radial-gradient(circle at 80% 80%, rgba(201,168,76,0.06) 0%, transparent 40%);
+  }
+  .about-emblem {
+    font-family: var(--font-display); font-size: 8rem;
+    color: rgba(201,168,76,0.15); font-weight: 700; letter-spacing: -0.05em;
+    position: relative; z-index: 1;
+  }
+  .about-badge {
+    position: absolute; bottom: -1.5rem; right: -1.5rem;
+    background: var(--gold); color: var(--black);
+    width: 100px; height: 100px; border-radius: 50%;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-family: var(--font-display); font-size: 0.8rem; letter-spacing: 0.05em;
+    font-weight: 600; text-align: center; line-height: 1.2; z-index: 2;
+  }
+  .about-badge span { font-size: 1.5rem; font-weight: 700; }
+  .about-text p {
+    font-size: 0.95rem; line-height: 1.9; color: #aaa; margin-bottom: 1.5rem;
+  }
+  .about-stats {
+    display: flex; gap: 3rem; margin-top: 2.5rem; padding-top: 2.5rem;
+    border-top: 1px solid var(--border);
+  }
+  .stat-num {
+    font-family: var(--font-display); font-size: 2.8rem; font-weight: 300;
+    color: var(--gold); display: block; line-height: 1;
+  }
+  .stat-label {
+    font-size: 0.65rem; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--muted); margin-top: 0.3rem;
+  }
+
+  /* ── MENU ── */
+  #menu { background: var(--black); }
+  .menu-header {
+    max-width: 1200px; margin: 0 auto 4rem; text-align: center;
+  }
+  .menu-tabs {
+    display: flex; gap: 0; justify-content: center;
+    border: 1px solid var(--border); width: fit-content; margin: 3rem auto 0;
+  }
+  .menu-tab {
+    font-family: var(--font-body); font-size: 0.65rem; letter-spacing: 0.2em;
+    text-transform: uppercase; padding: 0.85rem 2rem; cursor: pointer;
+    background: transparent; color: var(--muted); border: none;
+    transition: all 0.3s; position: relative;
+  }
+  .menu-tab:not(:last-child) { border-right: 1px solid var(--border); }
+  .menu-tab.active { background: var(--gold); color: var(--black); }
+  .menu-tab:not(.active):hover { color: var(--gold); }
+
+  .menu-grid {
+    max-width: 1200px; margin: 0 auto;
+    display: none;
+  }
+  .menu-grid.active { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 1px; }
+  .menu-item {
+    background: var(--card); padding: 2.2rem 2.5rem;
+    border: 1px solid var(--border);
+    transition: border-color 0.3s, background 0.3s;
+    position: relative; overflow: hidden;
+  }
+  .menu-item::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+    background: var(--gold); transform: scaleX(0); transform-origin: left;
+    transition: transform 0.4s ease;
+  }
+  .menu-item:hover { border-color: var(--gold-line); background: #1a1a1a; }
+  .menu-item:hover::before { transform: scaleX(1); }
+  .item-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.7rem; }
+  .item-name { font-family: var(--font-display); font-size: 1.3rem; font-weight: 500; color: var(--white); }
+  .item-price { font-family: var(--font-display); font-size: 1.2rem; color: var(--gold); font-weight: 400; white-space: nowrap; margin-left: 1rem; }
+  .item-desc { font-size: 0.8rem; line-height: 1.7; color: var(--muted); }
+  .item-tag {
+    display: inline-block; font-size: 0.55rem; letter-spacing: 0.15em;
+    text-transform: uppercase; color: var(--gold); border: 1px solid var(--gold-line);
+    padding: 0.25rem 0.7rem; margin-top: 1rem;
+  }
+
+  /* ── GALLERY ── */
+  #gallery { background: var(--deep); }
+  .gallery-header {
+    max-width: 1200px; margin: 0 auto 4rem;
+  }
+  .gallery-grid {
+    max-width: 1200px; margin: 0 auto;
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    grid-template-rows: 220px 220px;
+    gap: 12px;
+  }
+  .gallery-card {
+    position: relative; overflow: hidden; background: var(--card);
+    border: 1px solid var(--border); cursor: pointer;
+    transition: border-color 0.4s;
+  }
+  .gallery-card:first-child { grid-row: span 2; }
+  .gallery-card:hover { border-color: var(--gold); }
+  .gallery-card::before {
+    content: ''; position: absolute; inset: 0;
+    background: inherit; transition: transform 0.6s ease;
+  }
+  .gallery-card:hover::before { transform: scale(1.04); }
+  .gallery-fill {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    transition: transform 0.6s ease;
+  }
+  .gallery-card:hover .gallery-fill { transform: scale(1.04); }
+  .g1 { background: linear-gradient(135deg, #1c1a14 0%, #0e0c08 100%);
+    background-image: radial-gradient(ellipse at 30% 60%, rgba(201,168,76,0.18) 0%, transparent 60%); }
+  .g2 { background: linear-gradient(135deg, #181212 0%, #0e0808 100%);
+    background-image: radial-gradient(ellipse at 70% 30%, rgba(180,80,30,0.15) 0%, transparent 60%); }
+  .g3 { background: linear-gradient(135deg, #121818 0%, #080e0e 100%);
+    background-image: radial-gradient(ellipse at 30% 70%, rgba(30,120,80,0.12) 0%, transparent 60%); }
+  .g4 { background: linear-gradient(135deg, #181614 0%, #0c0b09 100%);
+    background-image: radial-gradient(ellipse at 60% 40%, rgba(201,168,76,0.1) 0%, transparent 55%); }
+  .g5 { background: linear-gradient(135deg, #141018 0%, #0c0910 100%);
+    background-image: radial-gradient(ellipse at 40% 60%, rgba(100,60,160,0.1) 0%, transparent 55%); }
+  .gallery-icon {
+    font-family: var(--font-display); font-size: 4rem; opacity: 0.25;
+    color: var(--gold); position: relative; z-index: 1;
+  }
+  .gallery-label {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    padding: 1rem 1.5rem;
+    background: linear-gradient(transparent, rgba(0,0,0,0.8));
+    font-size: 0.7rem; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--white); opacity: 0; transition: opacity 0.4s;
+  }
+  .gallery-card:hover .gallery-label { opacity: 1; }
+
+  /* ── RESERVATION ── */
+  #reservation { background: var(--black); }
+  .res-inner {
+    max-width: 1100px; margin: 0 auto;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 7rem; align-items: start;
+  }
+  .res-info { padding-top: 0.5rem; }
+  .res-info p { font-size: 0.9rem; line-height: 1.9; color: #999; margin-top: 1.5rem; }
+  .contact-list { margin-top: 3rem; display: flex; flex-direction: column; gap: 1.8rem; }
+  .contact-item { display: flex; flex-direction: column; gap: 0.25rem; }
+  .contact-item-label { font-size: 0.58rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--gold); }
+  .contact-item-val { font-family: var(--font-display); font-size: 1.15rem; color: var(--white); }
+
+  .res-form { display: flex; flex-direction: column; gap: 0; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; }
+  .form-group { display: flex; flex-direction: column; margin-bottom: 1px; }
+  .form-group label {
+    font-size: 0.58rem; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--muted); padding: 1.1rem 1.4rem 0.4rem; background: var(--card);
+  }
+  .form-group input, .form-group select, .form-group textarea {
+    background: var(--card); border: none; border-bottom: 1px solid var(--border);
+    color: var(--white); font-family: var(--font-body); font-size: 0.9rem; font-weight: 300;
+    padding: 0.4rem 1.4rem 1.1rem; outline: none; width: 100%;
+    transition: border-color 0.3s; -webkit-appearance: none;
+  }
+  .form-group select { cursor: pointer; }
+  .form-group select option { background: var(--card); }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+    border-bottom-color: var(--gold);
+  }
+  .form-group textarea { resize: none; height: 120px; }
+  .form-submit {
+    margin-top: 1px; padding: 1.2rem; text-align: center;
+    background: var(--gold); font-family: var(--font-body);
+    font-size: 0.68rem; letter-spacing: 0.22em; text-transform: uppercase;
+    font-weight: 500; color: var(--black); border: none; cursor: pointer;
+    transition: background 0.3s, transform 0.2s; width: 100%;
+  }
+  .form-submit:hover { background: var(--gold-light); transform: translateY(-1px); }
+  .form-success {
+    display: none; text-align: center; padding: 3rem 2rem;
+    background: var(--card); border: 1px solid var(--gold-line);
+  }
+  .form-success h3 { font-family: var(--font-display); font-size: 1.8rem; color: var(--gold); margin-bottom: 0.5rem; }
+  .form-success p { font-size: 0.85rem; color: var(--muted); }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--deep); border-top: 1px solid var(--border);
+    padding: 5rem 5% 3rem;
+  }
+  .footer-inner {
+    max-width: 1200px; margin: 0 auto;
+    display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 4rem;
+  }
+  .footer-brand {}
+  .footer-logo {
+    font-family: var(--font-display); font-size: 2.2rem; font-weight: 600;
+    color: var(--gold); letter-spacing: 0.12em; display: block; margin-bottom: 1.2rem;
+  }
+  .footer-brand p { font-size: 0.82rem; color: var(--muted); line-height: 1.8; max-width: 240px; }
+  .footer-socials { display: flex; gap: 0.8rem; margin-top: 2rem; }
+  .social-btn {
+    width: 36px; height: 36px; border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--muted); text-decoration: none; font-size: 0.7rem;
+    font-weight: 600; letter-spacing: 0.05em;
+    transition: border-color 0.3s, color 0.3s, background 0.3s;
+  }
+  .social-btn:hover { border-color: var(--gold); color: var(--gold); }
+
+  .footer-col-title {
+    font-size: 0.6rem; letter-spacing: 0.22em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 1.5rem;
+  }
+  .footer-links { list-style: none; display: flex; flex-direction: column; gap: 0.9rem; }
+  .footer-links a {
+    font-size: 0.82rem; color: var(--muted); text-decoration: none;
+    transition: color 0.3s;
+  }
+  .footer-links a:hover { color: var(--white); }
+  .footer-hours { display: flex; flex-direction: column; gap: 0.7rem; }
+  .hours-row { display: flex; justify-content: space-between; font-size: 0.8rem; }
+  .hours-day { color: var(--muted); }
+  .hours-time { color: var(--white); }
+  .footer-bottom {
+    max-width: 1200px; margin: 4rem auto 0;
+    padding-top: 2rem; border-top: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 0.7rem; color: var(--muted);
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 900px) {
+    .about-inner { grid-template-columns: 1fr; gap: 4rem; }
+    .about-visual { max-width: 380px; aspect-ratio: 4/3; }
+    .gallery-grid {
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: repeat(3, 180px);
+    }
+    .gallery-card:first-child { grid-row: span 1; }
+    .res-inner { grid-template-columns: 1fr; gap: 4rem; }
+    .footer-inner { grid-template-columns: 1fr 1fr; gap: 3rem; }
+  }
+
+  @media (max-width: 700px) {
+    nav { padding: 1.2rem 5%; }
+    .nav-links, .nav-cta { display: none; }
+    .hamburger { display: flex; }
+    section { padding: 5rem 5%; }
+    .menu-tabs { flex-wrap: wrap; }
+    .menu-tab { flex: 1 1 auto; }
+    .gallery-grid { grid-template-columns: 1fr; grid-template-rows: repeat(5, 180px); }
+    .form-row { grid-template-columns: 1fr; }
+    .footer-inner { grid-template-columns: 1fr; gap: 2.5rem; }
+    .footer-bottom { flex-direction: column; gap: 0.8rem; text-align: center; }
+    .about-stats { gap: 2rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#hero" class="nav-logo">Empire</a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#menu">Menu</a></li>
+    <li><a href="#gallery">Gallery</a></li>
+    <li><a href="#reservation">Reservations</a></li>
+  </ul>
+  <a href="#reservation" class="nav-cta">Reserve a Table</a>
+  <div class="hamburger" id="hamburger">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#about" class="mobile-link">About</a>
+  <a href="#menu" class="mobile-link">Menu</a>
+  <a href="#gallery" class="mobile-link">Gallery</a>
+  <a href="#reservation" class="mobile-link">Reserve</a>
+</div>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-lines"></div>
+  <div class="hero-content">
+    <div class="hero-badge">Umuahia · Nigerian Cuisine · Est. 2024</div>
+    <h1 class="hero-title"><em>Empire</em></h1>
+    <p class="hero-tagline">Where Every Plate Tells a Story of Home</p>
+    <div class="hero-actions">
+      <a href="#reservation" class="btn-primary">Reserve a Table</a>
+      <a href="#menu" class="btn-outline">Explore Menu</a>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <div class="scroll-line"></div>
+    Scroll
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-inner">
+    <div class="about-visual reveal">
+      <div class="about-frame"></div>
+      <div class="about-img-placeholder">
+        <div class="about-emblem">E</div>
+      </div>
+      <div class="about-badge">
+        <span>★</span>
+        Premium<br>Dining
+      </div>
+    </div>
+    <div class="about-text reveal">
+      <span class="section-label">Our Story</span>
+      <h2 class="section-title">Born from the<br><em>Soul of Nigeria</em></h2>
+      <div class="gold-rule"></div>
+      <p>Empire was founded on a singular belief — that Nigerian cuisine deserves the grandeur it has always commanded in our homes, elevated to the world stage. Every dish that leaves our kitchen carries the warmth of tradition and the precision of modern culinary artistry.</p>
+      <p>Rooted in Umuahia and seasoned with pride, we source the finest local ingredients to craft meals that don't just feed the body — they stir memory, conversation, and celebration. Here, you are not just a guest. You are family.</p>
+      <div class="about-stats">
+        <div>
+          <span class="stat-num">50+</span>
+          <div class="stat-label">Menu Items</div>
+        </div>
+        <div>
+          <span class="stat-num">8</span>
+          <div class="stat-label">Years of Craft</div>
+        </div>
+        <div>
+          <span class="stat-num">∞</span>
+          <div class="stat-label">Memories Made</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MENU -->
+<section id="menu">
+  <div class="menu-header reveal">
+    <span class="section-label">Curated Selection</span>
+    <h2 class="section-title">The <em>Empire</em> Menu</h2>
+    <div class="gold-rule" style="margin: 1.8rem auto;"></div>
+    <p style="color:var(--muted); font-size:0.9rem; max-width:520px; margin:0 auto; line-height:1.8;">
+      Crafted with heritage, served with elegance. Every item is made fresh, daily.
+    </p>
+    <div class="menu-tabs">
+      <button class="menu-tab active" data-tab="starters">Starters</button>
+      <button class="menu-tab" data-tab="mains">Mains</button>
+      <button class="menu-tab" data-tab="specials">Chef's Specials</button>
+      <button class="menu-tab" data-tab="drinks">Drinks</button>
+    </div>
+  </div>
+
+  <!-- Starters -->
+  <div class="menu-grid active" id="tab-starters">
+    <div class="menu-item reveal">
+      <div class="item-header">
+        <span class="item-name">Puff Puff Royale</span>
+        <span class="item-price">₦1,800</span>
+      </div>
+      <p class="item-desc">Golden-fried dough pillows dusted with spiced sugar, served with a honey-pepper dipping sauce that honours the classic street recipe.</p>
+      <span class="item-tag">Vegetarian</span>
+    </div>
+    <div class="menu-item reveal">
+      <div class="item-header">
+        <span class="item-name">Asun Bites</span>
+        <span class="item-price">₦3,500</span>
+      </div>
+      <p class="item-desc">Smoky peppered goat meat, grilled over open flame and tossed with fresh-cut peppers, onions, and our signature smoked paprika oil.</p>
+      <span class="item-tag">Spicy</span>
+    </div>
+    <div class="menu-item reveal">
+      <div class="item-header">
+        <span class="item-name">Ukwa Soup Shot</span>
+        <span class="item-price">₦2,200</span>
+      </div>
+      <p class="item-desc">A refined shot of traditional breadfruit soup from Igboland — rich, hearty, and deeply aromatic. Served warm in a carved wooden vessel.</p>
+      <span class="item-tag">Heritage</span>
+    </div>
+    <div class="menu-item reveal">
+      <div class="item-header">
+        <span class="item-name">Nkwobi Canapé</span>
+        <span class="item-price">₦4,000</span>
+      </div>
+      <p class="item-desc">Spiced cow foot in palm oil sauce with utazi leaves, presented elegantly on toasted plantain crisps. A refined take on a beloved Igbo delicacy.</p>
+    </div>
+  </div>
+
+  <!-- Mains -->
+  <div class="menu-grid" id="tab-mains">
+    <div class="menu-item reveal">
+      <div class="item-header">
+        <span class="item-name">Ofe Onugbu</span>
+        <span class="item-price">₦5,500</span>
+      </div>
+      <p class="item-desc">Bitter leaf soup slow-cooked with assorted meats, stockfish, and fresh achi thickener. Served with a mound of pounded yam made to order.</p>
+      <span class="item-tag">Signature</span>
+    </div>
+    <div class="menu-item reveal">
+      <div class="item-header">
+        <span class="item-name">Jollof & Peppered Chicken</span>
+        <span class="item-price">₦4,800</span>
+      </div>
+      <p class="item-desc">Party-style jollof rice slow-cooked in a tomato base on open fire, paired with whole chicken leg marinated in our house pepper blend and grilled to perfection.</p>
+      <span class="item-tag">Bestseller</span>
+    </div>
+    <div class="menu-item reveal">
+      <div class="item-header">
+        <span class="item-name">Empire Banga Bowl</span>
+        <span class="item-price">₦6,000</span>
+      </div>
+      <p class="item-desc">Palm nut soup enriched with shrimp, periwinkle, and oxtail, ladled over native starch. A dish that commands respect at every table.</p>
+    </div>
+    <div class="menu-item reveal">
+      <div class="item-header">
+        <span class="item-name">Afang Royale</span>
+        <span class="item-price">₦5,800</span>
+      </div>
+      <p class="item-desc">Afang leaves and waterleaf in a rich palm oil base with assorted seafood and beef. Served with your choice of eba, fufu, or pounded yam.</p>
+    </div>
+  </div>
+
+  <!-- Chef's Specials -->
+  <div class="menu-grid" id="tab-specials">
+    <div class="menu-item reveal">
+      <div class="item-header">
+        <span class="item-name">The Empire Platter</span>
+        <span class="item-price">₦18,000</span>
+      </div>
+      <p class="item-desc">A grand sharing board for two — featuring Asun, Nkwobi, grilled tilapia, peppered gizzard, fried plantain, and two sides of your choice. The full Empire experience.</p>
+      <span class="item-tag">For Two</span>
+    </div>
+    <div class="menu-item reveal">
+      <div class="item-header">
+        <span class="item-name">Catfish Pepper Soup</span>
+        <span class="item-price">₦7,500</span>
+      </div>
+      <p class="item-desc">Fresh point-and-kill catfish in a fiery, herb-laced broth with African pepper, uziza, and uda seeds. Pungent, healing, and utterly memorable.</p>
+      <span class="item-tag">Chef's Fav</span>
+    </div>
+    <div class="menu-item reveal">
+      <div class="item-header">
+        <span class="item-name">Oha Soup & Starch</span>
+        <span class="item-price">₦6,200</span>
+      </div>
+      <p class="item-desc">Seasonal oha leaves with cocoyam, palm oil, and smoked meats in a deeply satisfying Igbo classic. Paired with native cassava starch and our house oil.</p>
+      <span class="item-tag">Seasonal</span>
+    </div>
+  </div>
+
+  <!-- Drinks -->
+  <div class="menu-grid" id="tab-drinks">
+    <div class="menu-item reveal">
+      <div class="item-header">
+        <span class="item-name">Zobo Imperial</span>
+        <span class="item-price">₦1,200</span>
+      </div>
+      <p class="item-desc">Chilled hibiscus drink steeped with pineapple, ginger, and whole cloves. Served in a tall glass over crushed ice with a garnish of fresh mint.</p>
+      <span class="item-tag">Alcohol-Free</span>
+    </div>
+    <div class="menu-item reveal">
+      <div class="item-header">
+        <span class="item-name">Kunun Gold</span>
+        <span class="item-price">₦1,000</span>
+      </div>
+      <p class="item-desc">Sorghum-based fermented grain drink, spiced with pepper and nono. Smooth, creamy, and deeply satisfying — a northern treasure served in the south.</p>
+    </div>
+    <div class="menu-item reveal">
+      <div class="item-header">
+        <span class="item-name">Fresh Palm Wine</span>
+        <span class="item-price">₦1,500</span>
+      </div>
+      <p class="item-desc">Locally tapped, mildly fermented palm wine — served the moment it arrives from the tree. Sweet, effervescent, and as authentic as it gets.</p>
+      <span class="item-tag">Traditional</span>
+    </div>
+    <div class="menu-item reveal">
+      <div class="item-header">
+        <span class="item-name">Chapman Deluxe</span>
+        <span class="item-price">₦1,800</span>
+      </div>
+      <p class="item-desc">The beloved Nigerian classic — a layered medley of Fanta, Sprite, Grenadine, Angostura bitters, cucumber, and citrus. Refreshingly festive.</p>
+    </div>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section id="gallery">
+  <div class="gallery-header reveal">
+    <span class="section-label">Visual Journey</span>
+    <h2 class="section-title">A Taste of <em>Empire</em></h2>
+    <div class="gold-rule"></div>
+  </div>
+  <div class="gallery-grid">
+    <div class="gallery-card reveal">
+      <div class="gallery-fill g1">
+        <div class="gallery-icon">🍲</div>
+      </div>
+      <div class="gallery-label">Signature Soups</div>
+    </div>
+    <div class="gallery-card reveal">
+      <div class="gallery-fill g2">
+        <div class="gallery-icon">🔥</div>
+      </div>
+      <div class="gallery-label">Open-Fire Grill</div>
+    </div>
+    <div class="gallery-card reveal">
+      <div class="gallery-fill g3">
+        <div class="gallery-icon">🌿</div>
+      </div>
+      <div class="gallery-label">Fresh Ingredients</div>
+    </div>
+    <div class="gallery-card reveal">
+      <div class="gallery-fill g4">
+        <div class="gallery-icon">✨</div>
+      </div>
+      <div class="gallery-label">The Dining Room</div>
+    </div>
+    <div class="gallery-card reveal">
+      <div class="gallery-fill g5">
+        <div class="gallery-icon">🥂</div>
+      </div>
+      <div class="gallery-label">Private Events</div>
+    </div>
+  </div>
+</section>
+
+<!-- RESERVATION -->
+<section id="reservation">
+  <div class="res-inner">
+    <div class="res-info reveal">
+      <span class="section-label">Join Us</span>
+      <h2 class="section-title">Reserve Your<br><em>Table</em></h2>
+      <div class="gold-rule"></div>
+      <p>Every great meal begins with a moment of anticipation. Secure your seat at Empire and let us prepare an experience worth remembering.</p>
+      <div class="contact-list">
+        <div class="contact-item">
+          <span class="contact-item-label">Phone</span>
+          <span class="contact-item-val">09054746255</span>
+        </div>
+        <div class="contact-item">
+          <span class="contact-item-label">Location</span>
+          <span class="contact-item-val">Umuahia, Abia State, Nigeria</span>
+        </div>
+        <div class="contact-item">
+          <span class="contact-item-label">Hours</span>
+          <span class="contact-item-val">Mon – Sat · 10am – 10pm</span>
+        </div>
+      </div>
+    </div>
+    <div class="reveal">
+      <div class="res-form" id="resForm">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Full Name</label>
+            <input type="text" placeholder="Your name" required>
+          </div>
+          <div class="form-group">
+            <label>Phone Number</label>
+            <input type="tel" placeholder="080 000 0000">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Date</label>
+            <input type="date" required>
+          </div>
+          <div class="form-group">
+            <label>Time</label>
+            <input type="time" required>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Guests</label>
+            <select>
+              <option>1 Guest</option>
+              <option>2 Guests</option>
+              <option>3 Guests</option>
+              <option>4 Guests</option>
+              <option>5 Guests</option>
+              <option>6+ Guests</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Occasion</label>
+            <select>
+              <option>Regular Dining</option>
+              <option>Birthday</option>
+              <option>Anniversary</option>
+              <option>Business</option>
+              <option>Family Gathering</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Special Requests</label>
+          <textarea placeholder="Dietary requirements, seating preferences…"></textarea>
+        </div>
+        <button class="form-submit" id="submitBtn">Confirm Reservation</button>
+      </div>
+      <div class="form-success" id="formSuccess">
+        <h3>Reservation Confirmed ✦</h3>
+        <p>Thank you for choosing Empire. We'll reach out to confirm your booking shortly.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="footer-logo">Empire</span>
+      <p>A modern Nigerian dining experience rooted in the soul of Umuahia. Where tradition meets elegance at every table.</p>
+      <div class="footer-socials">
+        <a href="#" class="social-btn">IG</a>
+        <a href="#" class="social-btn">FB</a>
+        <a href="#" class="social-btn">TW</a>
+        <a href="#" class="social-btn">WA</a>
+      </div>
+    </div>
+    <div>
+      <div class="footer-col-title">Navigate</div>
+      <ul class="footer-links">
+        <li><a href="#about">About Us</a></li>
+        <li><a href="#menu">Menu</a></li>
+        <li><a href="#gallery">Gallery</a></li>
+        <li><a href="#reservation">Reservations</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">Opening Hours</div>
+      <div class="footer-hours">
+        <div class="hours-row">
+          <span class="hours-day">Monday</span>
+          <span class="hours-time">10am – 10pm</span>
+        </div>
+        <div class="hours-row">
+          <span class="hours-day">Tuesday</span>
+          <span class="hours-time">10am – 10pm</span>
+        </div>
+        <div class="hours-row">
+          <span class="hours-day">Wed – Fri</span>
+          <span class="hours-time">10am – 10pm</span>
+        </div>
+        <div class="hours-row">
+          <span class="hours-day">Saturday</span>
+          <span class="hours-time">10am – 10pm</span>
+        </div>
+        <div class="hours-row">
+          <span class="hours-day">Sunday</span>
+          <span class="hours-time" style="color:var(--muted)">Closed</span>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="footer-col-title">Contact</div>
+      <ul class="footer-links">
+        <li><a href="tel:09054746255">09054746255</a></li>
+        <li><a href="#">Umuahia, Abia State</a></li>
+        <li><a href="#">Nigeria</a></li>
+        <li><a href="mailto:info@empiredines.ng">info@empiredines.ng</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2024 Empire Restaurant. All rights reserved.</span>
+    <span style="color:var(--border);">✦</span>
+    <span>Crafted with pride in Umuahia</span>
+  </div>
+</footer>
+
+<script>
+  // ── NAVBAR SCROLL ──
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    navbar.classList.toggle('scrolled', window.scrollY > 60);
+  });
+
+  // ── HAMBURGER ──
+  const hamburger = document.getElementById('hamburger');
+  const mobileMenu = document.getElementById('mobileMenu');
+  hamburger.addEventListener('click', () => {
+    hamburger.classList.toggle('open');
+    mobileMenu.classList.toggle('open');
+    document.body.style.overflow = mobileMenu.classList.contains('open') ? 'hidden' : '';
+  });
+  document.querySelectorAll('.mobile-link').forEach(link => {
+    link.addEventListener('click', () => {
+      hamburger.classList.remove('open');
+      mobileMenu.classList.remove('open');
+      document.body.style.overflow = '';
+    });
+  });
+
+  // ── MENU TABS ──
+  document.querySelectorAll('.menu-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.menu-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.menu-grid').forEach(g => g.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById('tab-' + tab.dataset.tab).classList.add('active');
+      // re-trigger reveals in newly shown tab
+      requestAnimationFrame(() => {
+        document.querySelectorAll('#tab-' + tab.dataset.tab + ' .reveal').forEach(el => {
+          if (!el.classList.contains('visible')) {
+            el.classList.add('visible');
+          }
+        });
+      });
+    });
+  });
+
+  // ── SCROLL REVEAL ──
+  const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => {
+          entry.target.classList.add('visible');
+        }, i * 80);
+        revealObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+
+  document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+  // ── FORM SUBMIT ──
+  document.getElementById('submitBtn').addEventListener('click', (e) => {
+    e.preventDefault();
+    document.getElementById('resForm').style.display = 'none';
+    document.getElementById('formSuccess').style.display = 'block';
+  });
+
+  // ── SET DATE MIN ──
+  const dateInput = document.querySelector('input[type="date"]');
+  if (dateInput) {
+    const today = new Date().toISOString().split('T')[0];
+    dateInput.min = today;
+  }
+</script>
+</body>
+</html>
